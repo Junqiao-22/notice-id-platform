@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f1ea">
+  <meta name="description" content="Notice ID 2026级通知中心：发布者与收件人共用的一站式通知平台。">
+  <title>Notice ID · 2026级通知中心</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23111'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='monospace' font-size='19' font-weight='700' fill='%23fff'%3ENID%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <!-- ==================== 登录页 ==================== -->
+  <div class="login-shell" id="loginView">
+    <section class="login-visual" aria-label="产品介绍">
+      <div class="login-brand">
+        <span class="brand-mark" aria-hidden="true">NID</span>
+        <span class="brand-text">Notice ID<br><small>2026级通知中心</small></span>
+      </div>
+
+      <div class="login-copy">
+        <p class="eyebrow">FINTECH 2026 / NOTICE CENTER</p>
+        <h1>一个入口，<br><span>所有通知。</span></h1>
+        <p class="login-lead">把 2026 级大一的课程、班会、团日活动和期末任务，收拢成一条按截止时间排列的行动清单。</p>
+        <div class="login-rules">
+          <div class="login-rule">
+            <span>01</span>
+            <p><strong>收件人</strong>按截止时间看到与自己相关的全部通知。</p>
+          </div>
+          <div class="login-rule">
+            <span>02</span>
+            <p><strong>发布者</strong>用统一六要素生成带 Notice ID 的通知。</p>
+          </div>
+          <div class="login-rule">
+            <span>03</span>
+            <p><strong>一条通知一个编号</strong>，同号即同通知，转发不重复。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rule-ticket">
+        <span>制度提醒 / RULE</span>
+        <strong>未开卡的通知，视为未发布。</strong>
+      </div>
+    </section>
+
+    <section class="login-area">
+      <div class="login-card">
+        <div class="entry-switch" role="tablist" aria-label="选择入口">
+          <button class="entry-btn is-active" id="entryPublisher" type="button" role="tab" aria-selected="true" data-entry="publisher">
+            <span>发布者入口</span>
+            <small>教师 / 班委</small>
+          </button>
+          <button class="entry-btn" id="entryReceiver" type="button" role="tab" aria-selected="false" data-entry="receiver">
+            <span>接收者入口</span>
+            <small>学生</small>
+          </button>
+        </div>
+
+        <div class="login-card-head">
+          <p class="eyebrow" id="loginEyebrow">PUBLISHER ACCESS</p>
+          <h2 id="loginTitle">发布通知，统一收件</h2>
+          <p id="loginSubtitle">教师和班委登录后可以发布通知，并查看自己的发布记录。</p>
+        </div>
+
+        <form class="login-form" id="loginForm" novalidate>
+          <div class="field">
+            <label for="loginUsername">账号</label>
+            <input id="loginUsername" name="username" type="text" autocomplete="username" placeholder="输入演示账号" required>
+          </div>
+          <div class="field">
+            <label for="loginPassword">密码</label>
+            <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="输入密码" required>
+          </div>
+          <p class="form-error" id="loginError" role="alert" hidden></p>
+          <button class="btn btn-primary login-submit" id="loginBtn" type="submit">
+            <span>登录</span><span aria-hidden="true">→</span>
+          </button>
+        </form>
+
+        <div class="demo-panel">
+          <div class="demo-panel-head">
+            <span>课堂演示账号</span>
+            <span>点击直接登录</span>
+          </div>
+          <div class="demo-accounts" id="demoAccounts">
+            <p class="demo-loading">正在加载演示账号…</p>
+          </div>
+          <p class="demo-note">演示密码统一为 <code>demo1234</code>。2026级课堂试用使用预置账号，暂不开放注册，请勿填写真实敏感信息。</p>
+        </div>
+      </div>
+      <p class="login-footnote">Notice ID · 2026级 · 课堂演示版</p>
+    </section>
+  </div>
+
+  <!-- ==================== 登录后的平台 ==================== -->
+  <div class="app-shell" id="appView" hidden>
+    <header class="app-header">
+      <div class="app-brand">
+        <span class="brand-mark brand-mark--small" aria-hidden="true">NID</span>
+        <div>
+          <strong>Notice ID</strong>
+          <span>2026级</span>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="主导航">
+        <button class="nav-btn is-active" type="button" data-view="inbox">
+          <span>收件箱</span>
+          <span class="nav-badge" id="unreadBadge" hidden>0</span>
+        </button>
+        <button class="nav-btn publisher-only" id="sentNav" type="button" data-view="sent" hidden>
+          <span>我发布的</span>
+          <span class="nav-count" id="sentNavCount"></span>
+        </button>
+      </nav>
+
+      <div class="app-user">
+        <div class="user-meta">
+          <strong id="userName">—</strong>
+          <span id="userTitle">—</span>
+        </div>
+        <button class="btn btn-primary publisher-only" id="composeBtn" type="button" hidden>＋ 发布通知</button>
+        <button class="icon-btn" id="logoutBtn" type="button">退出</button>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- 收件箱 -->
+      <section class="view" id="inboxView">
+        <div class="view-heading">
+          <div>
+            <p class="eyebrow">INBOX / 统一收件</p>
+            <h1>我的通知</h1>
+            <p class="view-subtitle">所有与你相关的通知，按截止时间收拢在一个入口。</p>
+          </div>
+          <div class="summary-cards" aria-label="收件箱摘要">
+            <div class="summary-card">
+              <span>未读</span>
+              <strong id="summaryUnread">0</strong>
+            </div>
+            <div class="summary-card">
+              <span>待处理</span>
+              <strong id="summaryOpen">0</strong>
+            </div>
+            <div class="summary-card">
+              <span>已截止</span>
+              <strong id="summaryExpired">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <label class="search-box" for="inboxSearch">
+            <span aria-hidden="true">⌕</span>
+            <input id="inboxSearch" type="search" autocomplete="off" placeholder="搜索 Notice ID、事项、发布者…">
+          </label>
+          <div class="filter-group" id="inboxStatusFilters" role="group" aria-label="通知状态筛选">
+            <button class="chip is-active" type="button" data-status="open">待处理</button>
+            <button class="chip" type="button" data-status="expired">已截止</button>
+            <button class="chip" type="button" data-status="all">全部</button>
+          </div>
+          <label class="sort-box" for="inboxSort">
+            <span class="sr-only">排序方式</span>
+            <select id="inboxSort">
+              <option value="deadline">按截止时间</option>
+              <option value="published">按发布时间</option>
+            </select>
+          </label>
+          <button class="btn refresh-btn" id="refreshInboxBtn" type="button">刷新</button>
+        </div>
+
+        <div class="list-head">
+          <span id="inboxResultCount">正在读取通知…</span>
+          <span class="list-head-note">同一 Notice ID = 同一条通知</span>
+        </div>
+        <div class="notice-list" id="inboxList"></div>
+        <div class="empty-state" id="inboxEmpty" hidden>
+          <span class="empty-mark" aria-hidden="true">∅</span>
+          <strong>这里暂时没有通知</strong>
+          <p id="inboxEmptyText">等有新的通知时，它会自动出现在这里。</p>
+        </div>
+      </section>
+
+      <!-- 发布记录 -->
+      <section class="view" id="sentView" hidden>
+        <div class="view-heading">
+          <div>
+            <p class="eyebrow">SENT / 发布记录</p>
+            <h1>我发布的</h1>
+            <p class="view-subtitle">每次发布都会生成唯一 Notice ID，并记录收件与已读情况。</p>
+          </div>
+          <div class="view-actions">
+            <button class="btn refresh-btn" id="refreshSentBtn" type="button">刷新</button>
+            <button class="btn btn-primary" id="sentComposeBtn" type="button">＋ 发布新通知</button>
+          </div>
+        </div>
+
+        <div class="list-head">
+          <span id="sentResultCount">正在读取发布记录…</span>
+          <span class="list-head-note">按发布时间倒序</span>
+        </div>
+        <div class="notice-list" id="sentList"></div>
+        <div class="empty-state" id="sentEmpty" hidden>
+          <span class="empty-mark" aria-hidden="true">＋</span>
+          <strong>还没有发布过通知</strong>
+          <p>点击右上角“发布通知”，从六要素开始。</p>
+        </div>
+      </section>
+
+      <!-- 发布通知 -->
+      <section class="view" id="composeView" hidden>
+        <div class="view-heading">
+          <div>
+            <p class="eyebrow">COMPOSE / 发布通知</p>
+            <h1>把通知变成可执行的卡片</h1>
+            <p class="view-subtitle">发布主体由账号确定；填写其余要素后，系统生成唯一 Notice ID。</p>
+          </div>
+        </div>
+
+        <div class="compose-layout">
+          <form class="compose-panel" id="composeForm" novalidate>
+            <p class="form-error" id="composeError" role="alert" hidden></p>
+
+            <div class="form-grid">
+              <div class="field field-wide">
+                <label>发布主体</label>
+                <div class="locked-field" id="composeOrg">—</div>
+                <p class="field-hint">自动取自当前登录账号，确保通知可追溯。</p>
+              </div>
+
+              <div class="field">
+                <label for="composeTarget">发送范围 <span class="required-mark">必填</span></label>
+                <select id="composeTarget" name="target" required></select>
+              </div>
+
+              <div class="field">
+                <label for="composeAudience">受众说明 <span class="required-mark">必填</span></label>
+                <input id="composeAudience" name="audienceLabel" type="text" maxlength="100" required placeholder="例：2024级1班全体同学">
+              </div>
+
+              <div class="field field-wide">
+                <label for="composeDeadline">截止时间 <span class="required-mark">必填</span></label>
+                <input id="composeDeadline" name="deadline" type="datetime-local" step="60" required>
+                <p class="field-hint">收件箱会按这个时间排序；日历文本会带截止前 30 分钟提醒。</p>
+              </div>
+
+              <div class="field field-wide">
+                <label for="composeTask">需要完成事项 <span class="required-mark">必填</span></label>
+                <textarea id="composeTask" name="task" rows="4" maxlength="1000" required placeholder="要你做什么：动作 + 对象 + 要求，可换行。"></textarea>
+              </div>
+
+              <div class="field">
+                <label for="composeMaterial">材料位置 <span class="required-mark">必填</span></label>
+                <input id="composeMaterial" name="material" type="text" maxlength="200" required placeholder="群文件 / 链接 / 办公室 302">
+              </div>
+
+              <div class="field">
+                <label for="composeContact">咨询联系人 <span class="required-mark">必填</span></label>
+                <input id="composeContact" name="contact" type="text" maxlength="120" required placeholder="姓名 + 联系方式">
+              </div>
+            </div>
+
+            <div class="compose-actions">
+              <button class="btn" type="button" id="cancelComposeBtn">取消</button>
+              <button class="btn btn-primary" type="submit" id="publishBtn">发布并生成 Notice ID</button>
+            </div>
+          </form>
+
+          <aside class="preview-wrap">
+            <div class="preview-head">
+              <div>
+                <p class="eyebrow">LIVE PREVIEW</p>
+                <strong>通知卡实时预览</strong>
+              </div>
+              <span class="live-badge">实时</span>
+            </div>
+
+            <article class="notice-card" id="composePreviewCard" aria-label="通知卡预览">
+              <header class="card-header">
+                <div class="card-overline">
+                  <span>校园通知 / CAMPUS NOTICE</span>
+                  <span>NOTICE ID CARD</span>
+                </div>
+                <div class="card-identity">
+                  <div>
+                    <p class="id-label">Notice ID · 通知身份证</p>
+                    <p class="notice-id is-pending" id="previewId">NID-发布后生成</p>
+                  </div>
+                  <span class="issued-badge is-pending" id="previewIssued">待发布</span>
+                </div>
+              </header>
+              <div class="card-body">
+                <div class="deadline-row">
+                  <div>
+                    <span class="field-kicker">截止时间 / DEADLINE</span>
+                    <p class="deadline-value is-placeholder" id="previewDeadline">待填写</p>
+                  </div>
+                  <span class="deadline-status" id="previewDeadlineStatus" hidden>—</span>
+                </div>
+                <dl class="meta-grid">
+                  <div class="meta-item">
+                    <dt>发布主体 / FROM</dt>
+                    <dd class="is-placeholder" id="previewPublisher">—</dd>
+                  </div>
+                  <div class="meta-item">
+                    <dt>受众 / TO</dt>
+                    <dd class="is-placeholder" id="previewAudience">待填写</dd>
+                  </div>
+                </dl>
+                <section class="task-block">
+                  <span class="field-kicker">需要完成事项 / ACTION</span>
+                  <p class="task-text is-placeholder" id="previewTask">填写通知后，这里显示需要完成的事项。</p>
+                </section>
+                <dl class="detail-grid">
+                  <div class="detail-item">
+                    <dt>材料位置 / WHERE</dt>
+                    <dd class="is-placeholder" id="previewMaterial">待填写</dd>
+                  </div>
+                  <div class="detail-item">
+                    <dt>咨询联系人 / ASK</dt>
+                    <dd class="is-placeholder" id="previewContact">待填写</dd>
+                  </div>
+                </dl>
+              </div>
+              <footer class="card-footer">
+                <p class="dedup-note">同一 Notice ID = 同一通知 · 多次转发不重复</p>
+                <p class="created-note">发布后生成编号</p>
+              </footer>
+            </article>
+            <p class="preview-note">预览中的编号将在发布成功后由服务器生成。</p>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>Notice ID · 2026级 · 课堂演示版</span>
+      <span>数据仅用于课程演示</span>
+    </footer>
+  </div>
+
+  <!-- ==================== 通知详情弹窗 ==================== -->
+  <div class="modal" id="noticeModal" hidden>
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+      <div class="modal-topbar">
+        <p class="eyebrow" id="modalTitle">NOTICE DETAIL</p>
+        <button class="icon-btn modal-close" id="modalCloseBtn" type="button" aria-label="关闭详情">关闭 ×</button>
+      </div>
+      <div id="noticeModalContent"></div>
+    </div>
+  </div>
+
+  <!-- 通知列表项模板：静态结构，用户内容由 app.js 用 textContent 注入 -->
+  <template id="noticeItemTemplate">
+    <article class="notice-item" tabindex="0" role="button">
+      <span class="unread-dot" aria-hidden="true"></span>
+      <div class="notice-item-body">
+        <div class="notice-item-top">
+          <code class="notice-id-text"></code>
+          <span class="status-pill"></span>
+        </div>
+        <h3 class="notice-item-title"></h3>
+        <p class="notice-item-snippet"></p>
+        <div class="notice-item-meta">
+          <span class="meta-deadline"></span>
+          <span class="meta-publisher"></span>
+          <span class="meta-audience"></span>
+          <span class="meta-published"></span>
+        </div>
+        <div class="notice-item-foot">
+          <span class="read-state"></span>
+          <span class="open-cue">查看详情 <span aria-hidden="true">→</span></span>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <!-- 通知卡模板：用于详情弹窗 -->
+  <template id="noticeCardTemplate">
+    <article class="notice-card modal-notice-card">
+      <header class="card-header">
+        <div class="card-overline">
+          <span>校园通知 / CAMPUS NOTICE</span>
+          <span>NOTICE ID CARD</span>
+        </div>
+        <div class="card-identity">
+          <div>
+            <p class="id-label">Notice ID · 通知身份证</p>
+            <p class="notice-id"></p>
+          </div>
+          <span class="issued-badge">已开卡</span>
+        </div>
+      </header>
+      <div class="card-body">
+        <div class="deadline-row">
+          <div>
+            <span class="field-kicker">截止时间 / DEADLINE</span>
+            <p class="deadline-value card-deadline"></p>
+          </div>
+          <span class="deadline-status card-deadline-status"></span>
+        </div>
+        <dl class="meta-grid">
+          <div class="meta-item">
+            <dt>发布主体 / FROM</dt>
+            <dd class="card-publisher"></dd>
+          </div>
+          <div class="meta-item">
+            <dt>受众 / TO</dt>
+            <dd class="card-audience"></dd>
+          </div>
+        </dl>
+        <section class="task-block">
+          <span class="field-kicker">需要完成事项 / ACTION</span>
+          <p class="task-text card-task"></p>
+        </section>
+        <dl class="detail-grid">
+          <div class="detail-item">
+            <dt>材料位置 / WHERE</dt>
+            <dd class="card-material"></dd>
+          </div>
+          <div class="detail-item">
+            <dt>咨询联系人 / ASK</dt>
+            <dd class="card-contact"></dd>
+          </div>
+        </dl>
+      </div>
+      <footer class="card-footer">
+        <p class="dedup-note">同一 Notice ID = 同一通知 · 多次转发不重复</p>
+        <p class="created-note card-created"></p>
+      </footer>
+    </article>
+  </template>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

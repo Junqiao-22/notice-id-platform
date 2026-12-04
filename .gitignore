@@ -1,0 +1,32 @@
+# Private deployment metadata and tokens
+.private/
+platform-static.html
+cloud-config*.js
+
+# Local runtime data
+platform/data/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+session.secret
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Logs and OS files
+*.log
+.DS_Store
+
+# Course/personal drafts, screenshots with account cards, and unrelated files
+original_draft.txt
+revised_speech.txt
+build_speech_docx.py
+*.docx
+notice-id-phone-qr.png
+platform-class-access.png
+
+# Dependencies (this project has none, but keep the default safe)
+node_modules/

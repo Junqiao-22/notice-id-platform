@@ -1,0 +1,13 @@
+{
+  "name": "notice-id-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Notice ID · 2026级 campus notification platform (course prototype)",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "license": "MIT"
+}
